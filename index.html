@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Control y Declaración de EPP</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #0f172a;
+            --accent: #2563eb;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --warning: #d97706;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --bg-light: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        /* Carátula / Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: #ffffff;
+            padding: 35px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .alert-banner {
+            background-color: #ef4444;
+            color: #ffffff;
+            padding: 14px 20px;
+            margin: 20px auto 0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px -1px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Form Body */
+        .form-content {
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid-worker {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Tabla y Tarjetas de Items */
+        .item-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 14px;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .item-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .item-num {
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .item-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--primary-dark);
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .item-specs {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 2fr 2fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .item-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Resumen en vivo de etiquetas */
+        .live-stats {
+            position: sticky;
+            bottom: 15px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.25);
+            z-index: 100;
+        }
+
+        .stat-badge {
+            text-align: center;
+        }
+
+        .stat-badge .num {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .stat-badge .label {
+            font-size: 0.75rem;
+            opacity: 0.85;
+            text-transform: uppercase;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 16px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 10px;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-submit:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+        }
+
+        /* Modal / Agradecimiento Final */
+        #modal-success {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: white;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 16px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            animation: popIn 0.3s ease-out;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-card h2 {
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+        }
+
+        .btn-action {
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 20px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- CARÁTULA Y PRESENTACIÓN -->
+    <div class="header">
+        <h1>🛡️ CONTROL DE EPP</h1>
+        <p>Inspección de Elementos de Protección Personal y Equipos de Seguridad</p>
+        <div class="alert-banner">
+            ⚠️ <span><strong>RECORDATORIO:</strong> Esta encuesta tiene por objetivo reportar el estado de todos los elementos de protección personal </span>
+        </div>
+    </div>
+
+    <form id="eppForm" class="form-content" onsubmit="procesarEnvio(event)">
+        <!-- DATOS DEL TRABAJADOR -->
+        <h2 class="section-title">👤 1. Datos del Colaborador</h2>
+        <div class="grid-worker">
+            <div class="form-group">
+                <label for="dni">DNI / Cédula (*)</label>
+                <input type="text" id="dni" required placeholder="Ej. 74839201">
+            </div>
+            <div class="form-group">
+                <label for="nombre">Apellidos y Nombres (*)</label>
+                <input type="text" id="nombre" required placeholder="Ej. Juan Carlos Pérez">
+            </div>
+            <div class="form-group">
+                <label for="cargo">Puesto / Cargo (*)</label>
+                <input type="text" id="cargo" required placeholder="Ej. Técnico Electricista / Operador">
+            </div>
+            <div class="form-group">
+                <label for="sede">Sede / Frente de Trabajo (*)</label>
+                <input type="text" id="sede" required placeholder="Ej. Sede Central / Frente Norte">
+            </div>
+            <div class="form-group">
+                <label for="fecha">Fecha de Inspección (*)</label>
+                <input type="date" id="fecha" required>
+            </div>
+        </div>
+
+        <!-- LISTA DE 22 ELEMENTOS -->
+        <h2 class="section-title">🧰 2. Verificación de Elementos Obligatorios</h2>
+        <div id="itemsContainer"></div>
+
+        <!-- ETIQUETAS EN VIVO / CONTEO FINAL -->
+        <div class="live-stats">
+            <div class="stat-badge">
+                <div class="num" id="stat-total">22</div>
+                <div class="label">Total Ítems</div>
+            </div>
+            <div class="stat-badge">
+                <div class="num" style="color: #4ade80;" id="stat-conforme">22</div>
+                <div class="label">Conformes</div>
+            </div>
+            <div class="stat-badge">
+                <div class="num" style="color: #fbbf24;" id="stat-deteriorado">0</div>
+                <div class="label">Deteriorados</div>
+            </div>
+            <div class="stat-badge">
+                <div class="num" style="color: #f87171;" id="stat-falta">0</div>
+                <div class="label">Faltantes (Grave)</div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">✅ Registrar Verificación y Generar Hoja de Control</button>
+    </form>
+</div>
+
+<!-- MODAL DE AGRADECIMIENTO Y DESCARGA -->
+<div id="modal-success">
+    <div class="modal-card">
+        <div class="modal-icon">🎉</div>
+        <h2>¡Declaración Registrada Exitosamente!</h2>
+        <p id="modal-msg" style="color: #475569; margin-bottom: 20px;"></p>
+        
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; margin-bottom: 20px; text-align: left; font-size: 0.9rem;">
+            <strong>📋 Resumen Final:</strong>
+            <ul id="modal-summary" style="margin-top: 8px; padding-left: 20px;"></ul>
+        </div>
+
+        <button class="btn-action" onclick="descargarCSV()">📥 Descargar Reporte (CSV / Google Sheets)</button>
+        <br>
+        <button class="btn-action" style="background: #64748b; margin-top: 10px;" onclick="cerrarModal()">Cerrar / Nuevo Registro</button>
+    </div>
+</div>
+
+<script>
+const itemsData = [
+    { id: 1, nombre: "GUANTES HIFLEX Ansell HYFLEX 11-840", unidad: "UNID.", tipo: "guantes", modelo: "HYFLEX 11-840", marca: "Ansell" },
+    { id: 2, nombre: "GUANTES MULTIFLEX CUT-5", unidad: "UND.", tipo: "guantes", modelo: "CUT-5", marca: "Steelpro" },
+    { id: 3, nombre: "Lentes de seguridad Steelpro Claros Turbine", unidad: "UND.", tipo: "universal", modelo: "Turbine", marca: "Steelpro" },
+    { id: 4, nombre: "Lentes de seguridad Steelpro Oscuros Turbine", unidad: "UND.", tipo: "universal", modelo: "Turbine", marca: "Steelpro" },
+    { id: 5, nombre: "Pantalón Drill c/doble cinta reflectiva color azul (Tela TWIL)", unidad: "UND.", tipo: "ropa", modelo: "TWIL", marca: "Seguridad Industrial" },
+    { id: 6, nombre: "Pantalón Jean c/doble cinta reflectiva color azul (Tela delgada)", unidad: "UND.", tipo: "ropa", modelo: "Jean Reforzado", marca: "Seguridad Industrial" },
+    { id: 7, nombre: "Overol CH3M2 Drill Tecnología, Itlike C/Azul (M) con logo", unidad: "UNI.", tipo: "ropa", modelo: "CH3M2", marca: "Itlike" },
+    { id: 8, nombre: "Camisa manga larga color azul", unidad: "UND.", tipo: "ropa", modelo: "Manga Larga", marca: "Confección Estándar" },
+    { id: 9, nombre: "Polo Manga Larga con Cinta Reflectiva", unidad: "UND.", tipo: "ropa", modelo: "Reflectivo", marca: "Confección Estándar" },
+    { id: 10, nombre: "CASCO + TAFILETE MSA V-GARD®", unidad: "UNID.", tipo: "universal", modelo: "V-GARD®", marca: "MSA" },
+    { id: 11, nombre: "CHALECO CON DOBLE CINTA REFLECTIVA", unidad: "UNID.", tipo: "ropa", modelo: "Alta Visibilidad", marca: "Confección Estándar" },
+    { id: 12, nombre: "OREJERAS Peltor™ Orejera X4P51E 3M", unidad: "UNID.", tipo: "universal", modelo: "X4P51E", marca: "3M Peltor™" },
+    { id: 13, nombre: "CORTAVIENTO", unidad: "UNID.", tipo: "universal", modelo: "Protección Solar/Viento", marca: "Genérica" },
+    { id: 14, nombre: "ZAPATO DIELÉCTRICO BATA", unidad: "UND.", tipo: "zapatos", modelo: "PERFORMANCE 1-1", marca: "BATA" },
+    { id: 15, nombre: "CASACA ELECTRODATA", unidad: "UND.", tipo: "ropa", modelo: "Térmico/Corporativo", marca: "Electrodata" },
+    { id: 16, nombre: "Barbiquejo Clute", unidad: "UND.", tipo: "universal", modelo: "Elástico Universal", marca: "CLUTE" },
+    { id: 17, nombre: "Mascarillas KN95", unidad: "UND.", tipo: "mascarilla", modelo: "KN95", marca: "Certificada" },
+    { id: 18, nombre: "Tapón auditivo 1100 3M", unidad: "PAR", tipo: "universal", modelo: "1100", marca: "3M" },
+    { id: 19, nombre: "Bloqueador solar Dermosol FPS100", unidad: "UND.", tipo: "universal", modelo: "FPS100", marca: "Dermosol" },
+    { id: 20, nombre: "Linterna para cabeza Energizer 300 lm", unidad: "UND.", tipo: "universal", modelo: "SKU: E40XA77 300 lm", marca: "Energizer" },
+    { id: 21, nombre: "Pilas AAA DURACELL", unidad: "PARES", tipo: "universal", modelo: "Alcalinas AAA", marca: "DURACELL" },
+    { id: 22, nombre: "CANDADO DE BLOQUEO LOTO 38mm", unidad: "UND.", tipo: "universal", modelo: "38mm BD-G07 Naranja", marca: "BOZZYS / LOTO" }
+];
+
+document.getElementById('fecha').valueAsDate = new Date();
+
+function renderizarItems() {
+    const container = document.getElementById('itemsContainer');
+    container.innerHTML = '';
+
+    itemsData.forEach(item => {
+        let tallaHtml = '';
+        if (item.tipo === 'guantes') {
+            tallaHtml = `
+                <select id="talla_${item.id}" onchange="toggleOtro(${item.id})">
+                    <option value="8">Talla 8</option>
+                    <option value="9">Talla 9</option>
+                    <option value="10">Talla 10</option>
+                    <option value="OTRO">Otra medida (Especificar)</option>
+                </select>
+                <input type="text" id="otro_${item.id}" style="display:none; margin-top:5px;" placeholder="Indique talla">
+            `;
+        } else if (item.tipo === 'zapatos') {
+            tallaHtml = `
+                <select id="talla_${item.id}" onchange="toggleOtro(${item.id})">
+                    <option value="39">Talla 39</option>
+                    <option value="40">Talla 40</option>
+                    <option value="41">Talla 41</option>
+                    <option value="OTRO">Otra medida (Especificar)</option>
+                </select>
+                <input type="text" id="otro_${item.id}" style="display:none; margin-top:5px;" placeholder="Indique talla">
+            `;
+        } else if (item.tipo === 'mascarilla') {
+            tallaHtml = `
+                <select id="talla_${item.id}" onchange="toggleOtro(${item.id})">
+                    <option value="S">Talla S</option>
+                    <option value="M">Talla M</option>
+                    <option value="L">Talla L</option>
+                    <option value="OTRO">Otra medida (Especificar)</option>
+                </select>
+                <input type="text" id="otro_${item.id}" style="display:none; margin-top:5px;" placeholder="Indique talla">
+            `;
+        } else if (item.tipo === 'ropa') {
+            tallaHtml = `
+                <select id="talla_${item.id}" onchange="toggleOtro(${item.id})">
+                    <option value="M">Talla M</option>
+                    <option value="L">Talla L</option>
+                    <option value="XL">Talla XL</option>
+                    <option value="OTRO">Otra medida (Especificar)</option>
+                </select>
+                <input type="text" id="otro_${item.id}" style="display:none; margin-top:5px;" placeholder="Indique talla">
+            `;
+        } else {
+            tallaHtml = `<input type="text" value="Universal" disabled style="background:#f1f5f9;">`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.innerHTML = `
+            <div class="item-header">
+                <span class="item-num">Item ${item.id}</span>
+                <span class="item-title">${item.nombre}</span>
+            </div>
+            <div class="item-specs">
+                <strong>Marca:</strong> ${item.marca} | <strong>Modelo:</strong> ${item.modelo} | <strong>Unidad:</strong> ${item.unidad}
+            </div>
+            <div class="item-row">
+                <div class="form-group">
+                    <label>Medida / Talla (*)</label>
+                    ${tallaHtml}
+                </div>
+                <div class="form-group">
+                    <label>Cantidad (*)</label>
+                    <input type="number" id="cant_${item.id}" min="0" value="1">
+                </div>
+                <div class="form-group">
+                    <label>Estado / Condición (*)</label>
+                    <select id="estado_${item.id}" onchange="actualizarContadores()">
+                        <option value="Conforme">Operativo / Conforme</option>
+                        <option value="Deteriorado">Deteriorado / Requiere Cambio</option>
+                        <option value="Ausente">Ausente / No Posee (FALTA GRAVE)</option>
+                        <option value="No Aplica">No Aplica a Puesto</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Observación</label>
+                    <input type="text" id="obs_${item.id}" placeholder="Comentario opcional">
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function toggleOtro(id) {
+    const sel = document.getElementById(`talla_${id}`);
+    const inputOtro = document.getElementById(`otro_${id}`);
+    if (sel && inputOtro) {
+        inputOtro.style.display = sel.value === 'OTRO' ? 'block' : 'none';
+    }
+}
+
+function actualizarContadores() {
+    let conf = 0, det = 0, aus = 0;
+    itemsData.forEach(item => {
+        const est = document.getElementById(`estado_${item.id}`).value;
+        if (est === 'Conforme') conf++;
+        else if (est === 'Deteriorado') det++;
+        else if (est === 'Ausente') aus++;
+    });
+
+    document.getElementById('stat-conforme').innerText = conf;
+    document.getElementById('stat-deteriorado').innerText = det;
+    document.getElementById('stat-falta').innerText = aus;
+}
+
+let registrosGuardados = [];
+
+function procesarEnvio(e) {
+    e.preventDefault();
+    const dni = document.getElementById('dni').value;
+    const nombre = document.getElementById('nombre').value;
+    const cargo = document.getElementById('cargo').value;
+    const sede = document.getElementById('sede').value;
+    const fecha = document.getElementById('fecha').value;
+
+    let conf = 0, det = 0, aus = 0;
+    registrosGuardados = [];
+
+    itemsData.forEach(item => {
+        let talla = "Universal";
+        const selTalla = document.getElementById(`talla_${item.id}`);
+        if (selTalla) {
+            talla = selTalla.value === 'OTRO' ? (document.getElementById(`otro_${item.id}`).value || 'Otro') : selTalla.value;
+        }
+        const cant = document.getElementById(`cant_${item.id}`).value;
+        const estado = document.getElementById(`estado_${item.id}`).value;
+        const obs = document.getElementById(`obs_${item.id}`).value;
+
+        if (estado === 'Conforme') conf++;
+        if (estado === 'Deteriorado') det++;
+        if (estado === 'Ausente') aus++;
+
+        registrosGuardados.push({
+            dni, nombre, cargo, sede, fecha,
+            itemId: item.id,
+            producto: item.nombre,
+            unidad: item.unidad,
+            marca: item.marca,
+            modelo: item.modelo,
+            talla, cant, estado, obs
+        });
+    });
+
+    // Mostrar Modal de Agradecimiento
+    document.getElementById('modal-msg').innerHTML = `Estimado(a) <strong>${nombre}</strong>, agradecemos su compromiso con la seguridad y salud en el trabajo. Su reporte ha sido registrado satisfactoriamente.`;
+    document.getElementById('modal-summary').innerHTML = `
+        <li><strong>Total de Implementos Evaluados:</strong> 22</li>
+        <li><strong>Implementos Conformes:</strong> ${conf}</li>
+        <li><strong>Implementos Deteriorados:</strong> ${det} ${det > 0 ? '⚠️ (Reportar a SST)' : ''}</li>
+        <li><strong>Implementos Faltantes / Ausentes:</strong> ${aus} ${aus > 0 ? '🚨 (FALTA MUY GRAVE DETECTADA)' : ''}</li>
+    `;
+    document.getElementById('modal-success').style.display = 'flex';
+}
+
+function descargarCSV() {
+    if (registrosGuardados.length === 0) return;
+    let csvContent = "data:text/csv;charset=utf-8,﻿";
+    csvContent += "DNI,Trabajador,Puesto,Sede,Fecha,Item,Producto,Unidad,Marca,Modelo,Talla/Medida,Cantidad,Estado,Observaciones\n";
+
+    registrosGuardados.forEach(r => {
+        csvContent += `"${r.dni}","${r.nombre}","${r.cargo}","${r.sede}","${r.fecha}",${r.itemId},"${r.producto}","${r.unidad}","${r.marca}","${r.modelo}","${r.talla}",${r.cant},"${r.estado}","${r.obs}"\n`;
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `Control_EPP_${document.getElementById('dni').value}_${new Date().toISOString().slice(0,10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function cerrarModal() {
+    document.getElementById('modal-success').style.display = 'none';
+}
+
+window.onload = () => {
+    renderizarItems();
+    actualizarContadores();
+};
+</script>
+</body>
+</html>
